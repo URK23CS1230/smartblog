@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="margin-bottom:1.5rem; color:#1a1a2e;">Latest Posts <span class="badge">{{ posts|length }} articles</span></h1>
+{% if not posts %}
+  <div class="card">
+    <p>No posts yet. <a href="/new">Write the first one!</a></p>
+  </div>
+{% endif %}
+{% for post in posts|reverse %}
+<div class="card">
+  <h2><a href="/post/{{ post.id }}">{{ post.title }}</a></h2>
+  <div class="meta">By {{ post.author }} &middot; {{ post.date }}</div>
+  <p>{{ post.content[:200] }}{% if post.content|length > 200 %}…{% endif %}</p>
+  <br/>
+  <a href="/post/{{ post.id }}">Read more &rarr;</a>
+</div>
+{% endfor %}
+{% endblock %}

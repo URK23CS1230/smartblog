@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartBlog</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f5f7fa; color: #333; }
+    nav { background: #1a1a2e; padding: 1rem 2rem; display:flex; justify-content:space-between; align-items:center; }
+    nav a { color: #e0e0e0; text-decoration: none; font-size: 1.1rem; }
+    nav .logo { font-size: 1.4rem; font-weight: bold; color: #e94560; }
+    nav .links a { margin-left: 1.5rem; }
+    .container { max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: #fff; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .card h2 { color: #1a1a2e; margin-bottom: 0.4rem; }
+    .card .meta { font-size: 0.82rem; color: #777; margin-bottom: 0.8rem; }
+    .card p { color: #555; line-height: 1.6; }
+    .card a { color: #e94560; text-decoration: none; font-weight: 600; }
+    .btn { background: #e94560; color: #fff; border: none; padding: 0.6rem 1.4rem;
+           border-radius: 6px; cursor: pointer; font-size: 1rem; text-decoration: none; display:inline-block; }
+    .btn:hover { background: #c73650; }
+    input, textarea { width: 100%; padding: 0.7rem; border: 1px solid #ddd;
+                      border-radius: 6px; font-size: 1rem; margin-bottom: 1rem; }
+    label { font-weight: 600; display:block; margin-bottom: 0.3rem; color: #444; }
+    .badge { background: #e0f0ff; color: #1a6ab5; padding: 2px 8px;
+             border-radius: 20px; font-size: 0.78rem; margin-left: 8px; }
+    footer { text-align:center; padding: 2rem; color: #999; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/" class="logo">📝 SmartBlog</a>
+  <div class="links">
+    <a href="/">Home</a>
+    <a href="/new">New Post</a>
+  </div>
+</nav>
+<div class="container">
+  {% block content %}{% endblock %}
+</div>
+<footer>SmartBlog &mdash; Deployed via DevOps Pipeline on Azure AKS</footer>
+</body>
+</html>

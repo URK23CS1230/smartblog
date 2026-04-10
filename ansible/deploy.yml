@@ -1,0 +1,77 @@
+# Phase 4: Ansible Playbook for Configuration Management
+# Deploys SmartBlog Kubernetes manifests to AKS
+# Run: ansible-playbook ansible/deploy.yml
+
+---
+- name: Deploy SmartBlog to Azure Kubernetes Service
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    resource_group: "smartblog-rg"
+    aks_cluster: "smartblog-aks"
+    manifests_dir: "{{ playbook_dir }}/../k8s"
+    acr_server: "{{ lookup('env', 'ACR_LOGIN_SERVER') }}"
+    image_tag: "{{ lookup('env', 'IMAGE_TAG') | default('latest', true) }}"
+
+  tasks:
+
+    - name: Get AKS credentials (configure kubectl)
+      ansible.builtin.command: >
+        az aks get-credentials
+        --resource-group {{ resource_group }}
+        --name {{ aks_cluster }}
+        --overwrite-existing
+      register: aks_creds
+      changed_when: true
+
+    - name: Show kubectl context
+      ansible.builtin.command: kubectl config current-context
+      register: ctx
+      changed_when: false
+
+    - name: Print active context
+      ansible.builtin.debug:
+        msg: "Deploying to kubectl context: {{ ctx.stdout }}"
+
+    - name: Apply Kubernetes Deployment manifest
+      ansible.builtin.command: >
+        kubectl apply -f {{ manifests_dir }}/deployment.yaml
+      register: deploy_result
+      changed_when: "'configured' in deploy_result.stdout or 'created' in deploy_result.stdout"
+
+    - name: Apply Kubernetes Service manifest
+      ansible.builtin.command: >
+        kubectl apply -f {{ manifests_dir }}/service.yaml
+      register: svc_result
+      changed_when: "'configured' in svc_result.stdout or 'created' in svc_result.stdout"
+
+    - name: Wait for rollout to complete
+      ansible.builtin.command: >
+        kubectl rollout status deployment/smartblog-deployment --timeout=120s
+      register: rollout
+      changed_when: false
+
+    - name: Get pod status
+      ansible.builtin.command: kubectl get pods -l app=smartblog -o wide
+      register: pods
+      changed_when: false
+
+    - name: Print pod status
+      ansible.builtin.debug:
+        msg: "{{ pods.stdout_lines }}"
+
+    - name: Get LoadBalancer public IP
+      ansible.builtin.command: >
+        kubectl get svc smartblog-service
+        -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
+      register: lb_ip
+      changed_when: false
+      retries: 10
+      delay: 15
+      until: lb_ip.stdout != ""
+
+    - name: Print application URL
+      ansible.builtin.debug:
+        msg: "SmartBlog is live at: http://{{ lb_ip.stdout }}"

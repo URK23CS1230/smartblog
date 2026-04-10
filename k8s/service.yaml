@@ -1,0 +1,18 @@
+# Phase 6: Kubernetes Service manifest
+# Exposes the SmartBlog deployment via a public Azure LoadBalancer
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartblog-service
+  labels:
+    app: smartblog
+spec:
+  type: LoadBalancer          # Azure provisions a public IP automatically
+  selector:
+    app: smartblog            # Routes traffic to pods with this label
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80                # External port users hit
+      targetPort: 5000        # Internal port Flask runs on

@@ -1,0 +1,53 @@
+# Phase 6: Kubernetes Deployment manifest
+# Deploys SmartBlog as a 2-replica deployment with health checks
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartblog-deployment
+  labels:
+    app: smartblog
+    version: "1.0"
+spec:
+  replicas: 2                         # 2 pods for high availability
+  selector:
+    matchLabels:
+      app: smartblog
+  strategy:
+    type: RollingUpdate               # Zero-downtime updates
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: smartblog
+    spec:
+      containers:
+        - name: smartblog
+          image: IMAGE_PLACEHOLDER     # Replaced by CI/CD pipeline at deploy time
+          ports:
+            - containerPort: 5000
+          env:
+            - name: FLASK_ENV
+              value: "production"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "300m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      restartPolicy: Always
